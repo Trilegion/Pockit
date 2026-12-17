@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#f7f7fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0a0c" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pockit">
+  <title>Pockit</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main id="app">
+
+    <section class="view" id="view-home">
+      <header class="view-header">
+        <h1 id="home-month-label">Übersicht</h1>
+        <div class="month-nav">
+          <button class="icon-btn" id="home-prev-month" aria-label="Voriger Monat">‹</button>
+          <button class="icon-btn" id="home-next-month" aria-label="Nächster Monat">›</button>
+        </div>
+      </header>
+
+      <div class="summary-cards">
+        <div class="summary-card">
+          <span class="summary-label">Einnahmen</span>
+          <span class="summary-value income" id="summary-income">0,00&nbsp;€</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Ausgaben</span>
+          <span class="summary-value expense" id="summary-expense">0,00&nbsp;€</span>
+        </div>
+        <div class="summary-card balance">
+          <span class="summary-label">Bilanz</span>
+          <span class="summary-value" id="summary-balance">0,00&nbsp;€</span>
+        </div>
+      </div>
+
+      <h2 class="list-title" id="tx-list-title">Letzte Buchungen</h2>
+      <div id="tx-list" class="tx-list"></div>
+      <div id="tx-empty" class="empty-state" hidden>
+        <div class="empty-icon">🪙</div>
+        <p>Noch keine Buchungen in diesem Monat.</p>
+        <p class="empty-hint">Tippe auf <strong>+</strong> für deinen ersten Eintrag.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-stats" hidden>
+      <header class="view-header">
+        <h1 id="stats-month-label">Statistik</h1>
+        <div class="month-nav">
+          <button class="icon-btn" id="stats-prev-month" aria-label="Voriger Monat">‹</button>
+          <button class="icon-btn" id="stats-next-month" aria-label="Nächster Monat">›</button>
+        </div>
+      </header>
+      <div class="stats-total">
+        <span class="summary-label">Ausgaben im Monat</span>
+        <span class="summary-value expense" id="stats-total">0,00&nbsp;€</span>
+      </div>
+      <div id="stats-bars" class="stats-bars"></div>
+      <div id="stats-empty" class="empty-state" hidden>
+        <div class="empty-icon">📊</div>
+        <p>Keine Ausgaben in diesem Monat.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-settings" hidden>
+      <header class="view-header">
+        <h1>Einstellungen</h1>
+      </header>
+
+      <h2 class="list-title">Darstellung</h2>
+      <div class="card segmented-wrap">
+        <div class="segmented" id="theme-segmented" role="tablist">
+          <button data-theme-choice="system">System</button>
+          <button data-theme-choice="light">Hell</button>
+          <button data-theme-choice="dark">Dunkel</button>
+        </div>
+      </div>
+
+      <h2 class="list-title">Kategorien</h2>
+      <div class="card" id="category-list"></div>
+      <form class="card category-add" id="category-form">
+        <input type="text" id="category-name" placeholder="Neue Kategorie" maxlength="24" autocomplete="off">
+        <input type="text" id="category-emoji" placeholder="Emoji" maxlength="4" autocomplete="off">
+        <button type="submit" class="primary-btn">Hinzufügen</button>
+      </form>
+
+      <h2 class="list-title">Daten</h2>
+      <div class="card">
+        <p class="info-text">Alle Daten liegen ausschließlich lokal auf diesem Gerät.</p>
+        <button class="danger-btn" id="reset-data">Alle Daten löschen</button>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tab-bar" aria-label="Hauptnavigation">
+    <button class="tab" data-view="home" aria-label="Übersicht">
+      <span class="tab-icon">🏠</span><span class="tab-label">Start</span>
+    </button>
+    <button class="tab" data-view="stats" aria-label="Statistik">
+      <span class="tab-icon">📊</span><span class="tab-label">Statistik</span>
+    </button>
+    <button class="tab-fab" id="fab-add" aria-label="Neuer Eintrag">+</button>
+    <button class="tab" data-view="settings" aria-label="Einstellungen">
+      <span class="tab-icon">⚙️</span><span class="tab-label">Mehr</span>
+    </button>
+  </nav>
+
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+  <div class="sheet" id="entry-sheet" hidden aria-modal="true" role="dialog">
+    <div class="sheet-grabber"></div>
+    <div class="segmented" id="type-segmented">
+      <button data-type="expense" class="active">Ausgabe</button>
+      <button data-type="income">Einnahme</button>
+    </div>
+    <div class="amount-display" id="amount-display">0&nbsp;€</div>
+    <div class="chip-grid" id="category-chips"></div>
+    <input type="text" class="note-input" id="note-input" placeholder="Name (optional)" maxlength="40" autocomplete="off">
+    <div class="numpad">
+      <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+      <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+      <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+      <button data-key="del" class="numpad-fn">⌫</button><button data-key="0">0</button><button data-key="dot" class="numpad-fn">,</button>
+    </div>
+    <button class="primary-btn save-btn" id="save-entry" disabled>Eintrag speichern</button>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
