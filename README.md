@@ -50,6 +50,13 @@ Pockit kommt mit sechs Kategorien: Lebensmittel, Freizeit, Transport, Wohnen, Re
 - **Kategorien verwalten:** Hinzufügen und Löschen
 - **Daten:** Alle gespeicherten Daten auf einmal löschen
 
+## Design
+
+- Helle Darstellung: weiße Flächen auf grauem Grund mit warmem Akzentton
+- Dunkle Darstellung: schwarzer Hintergrund mit feinen Rahmenlinien und hoher Kontrastwirkung
+- Überschriften und Beträge in Serifenschrift, Oberflächentexte in serifenloser Schrift
+- Symbole durchgehend als Liniengrafiken (SVG), schwebende Navigationsleiste unten mit den wichtigsten Ansichten
+
 ## Technik
 
 Pockit ist eine statische Web-App (PWA) ohne Backend:

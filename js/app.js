@@ -1,11 +1,40 @@
+const ICONS = {
+  cart: '<circle cx="9.2" cy="19.6" r="1.3"/><circle cx="16.8" cy="19.6" r="1.3"/><path d="M3 4.5h1.8L7.4 15h10.2l2-8H5.6"/>',
+  controller: '<rect x="2.5" y="7.5" width="19" height="9.5" rx="4.75"/><path d="M8.2 10.5v3.5"/><path d="M6.5 12.25H10"/><circle cx="15.7" cy="11" r=".9" fill="currentColor" stroke="none"/><circle cx="18" cy="13.6" r=".9" fill="currentColor" stroke="none"/>',
+  car: '<path d="M4 16.5v-2a1.8 1.8 0 0 1 1.4-1.8l1-.25 1.2-3.2A2 2 0 0 1 9.5 7.9h5a2 2 0 0 1 1.9 1.35l1.2 3.2 1 .25A1.8 1.8 0 0 1 20 14.5v2"/><path d="M5.4 12.4h13.2"/><circle cx="7.8" cy="16.6" r="1.4"/><circle cx="16.2" cy="16.6" r="1.4"/><path d="M9.2 16.5h5.6"/>',
+  home: '<path d="M3.8 10.4 12 3.6l8.2 6.8"/><path d="M5.8 9v11h12.4V9"/><path d="M9.8 20v-5.4h4.4V20"/>',
+  cup: '<path d="M5 8.5h11.5v5.6A5.4 5.4 0 0 1 11.1 19.5h-.7A5.4 5.4 0 0 1 5 14.1Z"/><path d="M16.5 9.5H18a2.4 2.4 0 0 1 0 4.8h-1.5"/><path d="M8 3.8v2M11 3.8v2M14 3.8v2"/>',
+  sparkle: '<path d="M12 4.5v15"/><path d="M5.5 8.25l13 7.5"/><path d="M18.5 8.25l-13 7.5"/>',
+  trash: '<path d="M4.5 7h15"/><path d="M9.5 7V5.2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V7"/><path d="M6.5 7l.7 11.6a1.5 1.5 0 0 0 1.5 1.4h6.6a1.5 1.5 0 0 0 1.5-1.4L17.5 7"/><path d="M10 11v5.5M14 11v5.5"/>',
+  chart: '<path d="M3.5 20.5h17"/><path d="M6.5 17.5v3"/><path d="M12 11v9.5"/><path d="M17.5 13.5v7"/>',
+};
+
+function icon(name) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+}
+
+function catIcon(cat) {
+  if (cat.icon && ICONS[cat.icon]) {
+    return `<span class="tx-icon" style="background:${cat.color}1f;color:${cat.color}">${icon(cat.icon)}</span>`;
+  }
+  return `<span class="tx-icon" style="background:${cat.color}1f">${cat.emoji}</span>`;
+}
+
+function catGlyph(cat) {
+  if (cat.icon && ICONS[cat.icon]) {
+    return `<span class="bar-ic" style="color:${cat.color}">${icon(cat.icon)}</span>`;
+  }
+  return `<span>${cat.emoji}</span>`;
+}
+
 const App = (() => {
   const DEFAULT_CATEGORIES = [
-    { id: 'cat-lebensmittel', name: 'Lebensmittel', emoji: '🛒', color: '#34c759' },
-    { id: 'cat-freizeit', name: 'Freizeit', emoji: '🎮', color: '#5e5ce6' },
-    { id: 'cat-transport', name: 'Transport', emoji: '🚗', color: '#007aff' },
-    { id: 'cat-wohnen', name: 'Wohnen', emoji: '🏠', color: '#ff9f0a' },
-    { id: 'cat-restaurant', name: 'Restaurant', emoji: '🍔', color: '#ff375f' },
-    { id: 'cat-sonstiges', name: 'Sonstiges', emoji: '✦', color: '#8e8e93' },
+    { id: 'cat-lebensmittel', name: 'Lebensmittel', emoji: '🛒', icon: 'cart', color: '#5c9e52' },
+    { id: 'cat-freizeit', name: 'Freizeit', emoji: '🎮', icon: 'controller', color: '#8e6c9e' },
+    { id: 'cat-transport', name: 'Transport', emoji: '🚗', icon: 'car', color: '#4f83b0' },
+    { id: 'cat-wohnen', name: 'Wohnen', emoji: '🏠', icon: 'home', color: '#c98a2d' },
+    { id: 'cat-restaurant', name: 'Restaurant', emoji: '🍔', icon: 'cup', color: '#c05e4e' },
+    { id: 'cat-sonstiges', name: 'Sonstiges', emoji: '✦', icon: 'sparkle', color: '#8a8f98' },
   ];
 
   const state = {
@@ -69,7 +98,19 @@ const App = (() => {
       for (const c of DEFAULT_CATEGORIES) await DB.put('categories', c);
       state.categories = [...DEFAULT_CATEGORIES];
     } else {
-      state.categories = cats;
+      let changed = false;
+      const migrated = cats.map((c) => {
+        const def = DEFAULT_CATEGORIES.find((d) => d.id === c.id);
+        if (def && (c.icon !== def.icon || c.color !== def.color)) {
+          changed = true;
+          return { ...c, icon: def.icon, color: def.color, emoji: def.emoji };
+        }
+        return c;
+      });
+      if (changed) {
+        for (const c of migrated) await DB.put('categories', c);
+      }
+      state.categories = migrated;
     }
     const theme = await DB.get('settings', 'theme');
     applyTheme(theme ? theme.value : 'system');
@@ -141,7 +182,7 @@ const App = (() => {
       const item = document.createElement('div');
       item.className = 'tx-item';
       item.innerHTML = `
-        <div class="tx-icon" style="background:${cat.color}22">${cat.emoji}</div>
+        ${catIcon(cat)}
         <div class="tx-info">
           <div class="tx-name"></div>
           <div class="tx-sub">${cat.name}</div>
@@ -177,7 +218,7 @@ const App = (() => {
       const row = document.createElement('div');
       row.className = 'bar-row';
       row.innerHTML = `
-        <div class="bar-head"><span>${r.cat.emoji} ${r.cat.name}</span><span class="bar-value">${euro(r.amount)} · ${pct}%</span></div>
+        <div class="bar-head"><span class="bar-name">${catGlyph(r.cat)} ${r.cat.name}</span><span class="bar-value">${euro(r.amount)} · ${pct}%</span></div>
         <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${r.cat.color}"></div></div>`;
       bars.appendChild(row);
     }
@@ -190,11 +231,11 @@ const App = (() => {
       const row = document.createElement('div');
       row.className = 'category-row';
       row.innerHTML = `
-        <div class="tx-icon" style="background:${c.color}22">${c.emoji}</div>
+        ${catIcon(c)}
         <div class="tx-info"><div class="tx-name">${c.name}</div></div>`;
       const del = document.createElement('button');
       del.className = 'category-delete';
-      del.textContent = 'Löschen';
+      del.innerHTML = `${icon('trash')}<span>Löschen</span>`;
       del.addEventListener('click', () => removeCategory(c.id));
       row.appendChild(del);
       wrap.appendChild(row);
@@ -205,7 +246,7 @@ const App = (() => {
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'chip' + (c.id === state.entry.categoryId ? ' selected' : '');
-      chip.innerHTML = `<span class="chip-icon" style="background:${c.color}22">${c.emoji}</span><span>${c.name}</span>`;
+      chip.innerHTML = `<span class="chip-icon" style="background:${c.color}1f;color:${c.color}">${c.icon && ICONS[c.icon] ? icon(c.icon) : c.emoji}</span><span>${c.name}</span>`;
       chip.addEventListener('click', () => {
         state.entry.categoryId = c.id;
         renderChipsSelection();
@@ -313,7 +354,7 @@ const App = (() => {
     const name = $('#category-name').value.trim();
     const emoji = $('#category-emoji').value.trim() || '✦';
     if (!name) return;
-    const palette = ['#007aff', '#34c759', '#ff9f0a', '#ff375f', '#5e5ce6', '#ff2d55', '#30d158', '#64d2ff'];
+    const palette = ['#5c9e52', '#8e6c9e', '#4f83b0', '#c98a2d', '#c05e4e', '#7d8597', '#3f8f8a', '#b0648a'];
     const color = palette[state.categories.length % palette.length];
     const cat = { id: id('cat'), name, emoji, color };
     await DB.put('categories', cat);
