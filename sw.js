@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pockit-v1';
+const CACHE_NAME = 'pockit-v2';
 const SHELL = [
   './',
   './index.html',

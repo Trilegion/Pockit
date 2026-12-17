@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#f7f7fa" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0a0a0c" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Pockit">
@@ -20,8 +20,8 @@
       <header class="view-header">
         <h1 id="home-month-label">Übersicht</h1>
         <div class="month-nav">
-          <button class="icon-btn" id="home-prev-month" aria-label="Voriger Monat">‹</button>
-          <button class="icon-btn" id="home-next-month" aria-label="Nächster Monat">›</button>
+          <button class="icon-btn" id="home-prev-month" aria-label="Voriger Monat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+          <button class="icon-btn" id="home-next-month" aria-label="Nächster Monat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
         </div>
       </header>
 
@@ -43,7 +43,7 @@
       <h2 class="list-title" id="tx-list-title">Letzte Buchungen</h2>
       <div id="tx-list" class="tx-list"></div>
       <div id="tx-empty" class="empty-state" hidden>
-        <div class="empty-icon">🪙</div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17"/><path d="M8 3.2V7M16 3.2V7"/></svg>
         <p>Noch keine Buchungen in diesem Monat.</p>
         <p class="empty-hint">Tippe auf <strong>+</strong> für deinen ersten Eintrag.</p>
       </div>
@@ -53,8 +53,8 @@
       <header class="view-header">
         <h1 id="stats-month-label">Statistik</h1>
         <div class="month-nav">
-          <button class="icon-btn" id="stats-prev-month" aria-label="Voriger Monat">‹</button>
-          <button class="icon-btn" id="stats-next-month" aria-label="Nächster Monat">›</button>
+          <button class="icon-btn" id="stats-prev-month" aria-label="Voriger Monat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+          <button class="icon-btn" id="stats-next-month" aria-label="Nächster Monat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
         </div>
       </header>
       <div class="stats-total">
@@ -63,7 +63,7 @@
       </div>
       <div id="stats-bars" class="stats-bars"></div>
       <div id="stats-empty" class="empty-state" hidden>
-        <div class="empty-icon">📊</div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><path d="M6.5 17.5v3"/><path d="M12 11v9.5"/><path d="M17.5 13.5v7"/></svg>
         <p>Keine Ausgaben in diesem Monat.</p>
       </div>
     </section>
@@ -101,14 +101,19 @@
 
   <nav class="tab-bar" aria-label="Hauptnavigation">
     <button class="tab" data-view="home" aria-label="Übersicht">
-      <span class="tab-icon">🏠</span><span class="tab-label">Start</span>
+      <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 10.4 12 3.6l8.2 6.8"/><path d="M5.8 9v11h12.4V9"/><path d="M9.8 20v-5.4h4.4V20"/></svg></span>
+      <span class="tab-label">Start</span>
     </button>
     <button class="tab" data-view="stats" aria-label="Statistik">
-      <span class="tab-icon">📊</span><span class="tab-label">Statistik</span>
+      <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><path d="M6.5 17.5v3"/><path d="M12 11v9.5"/><path d="M17.5 13.5v7"/></svg></span>
+      <span class="tab-label">Statistik</span>
     </button>
-    <button class="tab-fab" id="fab-add" aria-label="Neuer Eintrag">+</button>
+    <button class="tab-fab" id="fab-add" aria-label="Neuer Eintrag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.5v13"/><path d="M5.5 12h13"/></svg>
+    </button>
     <button class="tab" data-view="settings" aria-label="Einstellungen">
-      <span class="tab-icon">⚙️</span><span class="tab-label">Mehr</span>
+      <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h8.5"/><circle cx="15.5" cy="7.5" r="2"/><path d="M17.5 7.5H20"/><path d="M4 12h3.5"/><circle cx="10.2" cy="12" r="2"/><path d="M12.2 12H20"/><path d="M4 16.5h11"/><circle cx="17.7" cy="16.5" r="2"/></svg></span>
+      <span class="tab-label">Mehr</span>
     </button>
   </nav>
 
