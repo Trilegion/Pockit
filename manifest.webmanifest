@@ -1,32 +1,51 @@
 {
   "name": "Pockit",
   "short_name": "Pockit",
-  "description": "Einfache lokale Finanzverwaltung: Ausgaben und Einnahmen schnell erfassen, Kategorien zuordnen, Monatsübersicht sehen.",
+  "id": "/Pockit/",
+  "description": "Einfache lokale Finanzverwaltung: Ausgaben und Einnahmen schnell erfassen, Kategorien und Budgets zuordnen, Übersicht und Statistiken sehen.",
   "lang": "de",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "background_color": "#f5f5f7",
   "theme_color": "#f5f5f7",
   "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "icons/screenshot-narrow-1.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Übersicht mit Monatskarten" },
+    { "src": "icons/screenshot-narrow-2.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Schnelleintrag mit Nummern-Pad" },
+    { "src": "icons/screenshot-wide-1.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Pockit auf dem Desktop" }
+  ],
+  "shortcuts": [
     {
-      "src": "icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "name": "Neuer Eintrag",
+      "short_name": "Eintrag",
+      "url": "./index.html#new",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "src": "icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "name": "Statistik",
+      "short_name": "Statistik",
+      "url": "./index.html#stats",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     }
-  ]
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
 }

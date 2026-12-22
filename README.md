@@ -42,13 +42,30 @@ Im Statistik-Tab siehst du als Balkendiagramm, wie viel du pro Kategorie ausgege
 
 ### Kategorien
 
-Pockit kommt mit sechs Kategorien: Lebensmittel, Freizeit, Transport, Wohnen, Restaurant und Sonstiges. In den Einstellungen legst du eigene Kategorien mit Emoji und Farbe an oder entfernst nicht mehr benötigte.
+Pockit kommt mit Kategorien für Ausgaben und Einnahmen. In den Einstellungen legst du eigene Kategorien mit Symbol und Farbe an, vergibst monatliche Budgets, sortierst per Pfeiltasten um und bearbeitest alles nachträglich.
+
+### Wiederkehrende Buchungen
+
+Feste Posten wie Miete oder Gehalt legst du einmal an – Pockit erzeugt die Buchungen zum gewählten Tag automatisch im jeweiligen Monat.
 
 ### Einstellungen
 
 - **Darstellung:** Hell, dunkel oder automatisch der Systemeinstellung folgen
-- **Kategorien verwalten:** Hinzufügen und Löschen
-- **Daten:** Alle gespeicherten Daten auf einmal löschen
+- **Sprache:** Deutsch oder Englisch, Standard folgt der Gerätesprache
+- **Währung:** EUR, USD, CHF oder GBP
+- **Wochenstart:** Montag oder Sonntag
+- **Kategorien:** Anlegen, bearbeiten, sortieren, Budgets setzen
+- **Wiederkehrende Buchungen:** Monatliche Posten automatisieren
+- **Sicherheit:** Optionale 4-stellige PIN-Sperre
+- **Daten:** Backup als JSON exportieren, importieren oder alles löschen
+
+### Bedienung
+
+- Buchung antippen bearbeiten oder löschen, mit Rückgängig-Funktion
+- Suchen und nach Einnahmen/Ausgaben filtern, Liste nach Tag, Woche oder Monat gruppieren
+- Beträge lassen sich mit „+" aufteilen (z. B. `3+4,90`)
+- Statistik zwischen Monats- und Jahresansicht wechseln
+- Mit „Teilen" aus anderen Apps übergebene Texte werden als Eintrag übernommen (Share-Target)
 
 ## Design
 
@@ -64,17 +81,19 @@ Pockit ist eine statische Web-App (PWA) ohne Backend:
 
 | Baustein | Aufgabe |
 |---|---|
-| `index.html` | Oberfläche mit drei Ansichten: Start, Statistik, Einstellungen |
-| `js/app.js` | Anwendungslogik: Ansichten, Schnelleintrag, Auswertungen |
-| `js/db.js` | Zugriffsschicht für IndexedDB (Buchungen, Kategorien, Einstellungen) |
-| `css/styles.css` | Gestaltung mit Design-Variablen für helle und dunkle Darstellung |
-| `manifest.webmanifest` | App-Metadaten und Icons für die Installation |
-| `sw.js` | Service Worker: speichert alle Dateien lokal, damit Pockit offline funktioniert |
+| `index.html` | Oberfläche mit drei Ansichten, Eintrag-Sheet, Sperre, Einführung und Fehlerzuständen |
+| `js/app.js` | Anwendungslogik: Ansichten, Schnelleintrag, Bearbeitung, Auswertungen, Einstellungen |
+| `js/util.js` | Reine Hilfsfunktionen für Beträge, Datum und Gruppierung (per Node-Tests abgesichert) |
+| `js/i18n.js` | Textkatalog für Deutsch und Englisch |
+| `js/db.js` | Zugriffsschicht für IndexedDB (Buchungen, Kategorien, wiederkehrende Buchungen, Einstellungen) |
+| `css/styles.css` | Gestaltung mit Design-Variablen für helle und dunkle Darstellung, Media Queries für Handy, Tablet und PC |
+| `manifest.webmanifest` | App-Metadaten, Icons, Screenshots, App-Shortcuts und Share-Target |
+| `sw.js` | Service Worker: speichert alle Dateien lokal, aktualisiert beim nächsten Online-Besuch und meldet neue Versionen |
 
 - **Datenspeicherung:** IndexedDB im Browser des Geräts. Es verlassen keine Daten das Gerät.
 - **Offline-Fähigkeit:** Der Service Worker legt beim ersten Besuch alle Dateien im Cache ab und aktualisiert sie beim nächsten Online-Besuch.
 - **Ausführen:** Jeder statische Webserver genügt, z. B. `python3 -m http.server` im Projektordner, danach `http://localhost:8000` im Browser öffnen.
-- **Deployment:** Bei jedem Push auf `main` deployt der Workflow `.github/workflows/deploy.yml` die Website-Dateien automatisch.
+- **Deployment:** Der Workflow `.github/workflows/deploy.yml` prüft bei jedem Push Syntax und Unit-Tests (`node --test`), deployt die Website-Dateien auf `main` und führt anschließend ein Lighthouse-Audit aus.
 
 ## Beitragen
 

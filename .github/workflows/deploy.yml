@@ -1,7 +1,9 @@
-name: Deploy to GitHub Pages
+name: Tests, Deploy and Audit
 
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -15,7 +17,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Syntax check
+        run: node --check js/util.js && node --check js/i18n.js && node --check js/db.js && node --check js/app.js && node --check sw.js
+
+      - name: Unit tests
+        run: node --test
+
   deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -41,3 +62,24 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  audit:
+    needs: deploy
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare site directory
+        run: |
+          mkdir -p site
+          cp index.html manifest.webmanifest sw.js site/
+          cp -r css js icons site/
+
+      - name: Lighthouse audit
+        run: |
+          npx --yes @lhci/cli@0.14.x autorun \
+            --collect.staticDistDir=site \
+            --collect.numberOfRuns=1 \
+            --assert.assertions="{\"categories:performance\":0.7,\"categories:accessibility\":0.9,\"categories:best-practices\":0.9}"

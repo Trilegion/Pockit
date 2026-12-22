@@ -1,14 +1,18 @@
-const CACHE_NAME = 'pockit-v2';
+const CACHE_NAME = 'pockit-v3';
 const SHELL = [
   './',
   './index.html',
   './css/styles.css',
+  './js/util.js',
+  './js/i18n.js',
   './js/db.js',
   './js/app.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
+  './icons/splash-1290x2796.png',
+  './icons/splash-1170x2532.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -23,6 +27,10 @@ self.addEventListener('activate', (event) => {
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('fetch', (event) => {
