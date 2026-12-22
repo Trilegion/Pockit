@@ -90,7 +90,7 @@ Pockit ist eine statische Web-App (PWA) ohne Backend:
 | `manifest.webmanifest` | App-Metadaten, Icons, Screenshots, App-Shortcuts und Share-Target |
 | `sw.js` | Service Worker: speichert alle Dateien lokal, aktualisiert beim nächsten Online-Besuch und meldet neue Versionen |
 
-- **Datenspeicherung:** IndexedDB im Browser des Geräts. Es verlassen keine Daten das Gerät. Blockiert ein Browser (z. B. im privaten Modus) IndexedDB, weicht Pockit automatisch auf localStorage und zuletzt auf einen temporären Speicher aus und zeigt einen Hinweis an.
+- **Datenspeicherung:** IndexedDB im Browser des Geräts. Es verlassen keine Daten das Gerät. Blockiert ein Browser IndexedDB, weicht Pockit automatisch auf localStorage und zuletzt auf einen temporären Speicher aus.
 - **Offline-Fähigkeit:** Der Service Worker legt beim ersten Besuch alle Dateien im Cache ab und aktualisiert sie beim nächsten Online-Besuch.
 - **Ausführen:** Jeder statische Webserver genügt, z. B. `python3 -m http.server` im Projektordner, danach `http://localhost:8000` im Browser öffnen.
 - **Deployment:** Der Workflow `.github/workflows/deploy.yml` prüft bei jedem Push Syntax und Unit-Tests (`node --test`), deployt die Website-Dateien auf `main` und führt anschließend ein Lighthouse-Audit aus.
