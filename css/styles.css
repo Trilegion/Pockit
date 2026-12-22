@@ -448,3 +448,50 @@ svg { display: block; }
 @media (min-width: 560px) {
   .sheet { border-radius: 24px; margin-bottom: 16px; }
 }
+
+@media (min-width: 600px) {
+  #app {
+    max-width: 640px;
+    padding: calc(var(--sat) + 32px) 24px calc(var(--sab) + 140px);
+  }
+  .view-header { margin-bottom: 26px; }
+  .view-header h1 { font-size: 40px; }
+  .summary-cards { grid-template-columns: repeat(3, 1fr); }
+  .summary-card.balance { grid-column: auto; }
+  .summary-value { font-size: 30px; }
+  .summary-card.balance .summary-value { font-size: 34px; }
+  .chip-grid { grid-template-columns: repeat(6, 1fr); }
+  .amount-display { font-size: 52px; }
+  .numpad button { padding: 16px 0; }
+  .stats-bars { gap: 20px; }
+  .tx-item { padding: 14px 18px; }
+  .tab-bar { width: min(500px, calc(100% - 40px)); }
+  .sheet { width: min(560px, 100%); }
+}
+
+@media (min-width: 960px) {
+  #app { max-width: 720px; padding-top: 48px; padding-bottom: 150px; }
+  .view-header h1 { font-size: 44px; }
+  .view-header { margin-bottom: 30px; }
+  .summary-card { padding: 22px; }
+  .summary-card.balance .summary-value { font-size: 38px; }
+  .stats-total { padding: 22px; }
+  .list-title { margin-top: 34px; }
+  .empty-state { padding: 64px 20px; }
+  .tab-bar { width: min(520px, calc(100% - 48px)); }
+}
+
+@media (hover: hover) {
+  .primary-btn:hover:not(:disabled) { background: var(--accent-hover); }
+  .icon-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+  .tab:hover { color: var(--ink); }
+  .tab.active:hover { color: var(--accent); }
+  .tab-fab:hover { background: var(--accent-hover); }
+  .chip:hover { border-color: var(--line-strong); }
+  .chip.selected:hover { border-color: var(--accent); }
+  .numpad button:hover { background: var(--fill); }
+  .segmented button:hover:not(.active) { color: var(--ink); }
+  .category-delete:hover { color: var(--expense); }
+  .danger-btn:hover { background: var(--track); }
+  .category-add input:hover { background: var(--fill); }
+}
