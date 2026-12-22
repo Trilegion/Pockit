@@ -1339,9 +1339,6 @@ const App = (() => {
       await loadAll();
       applyI18n();
       applyTheme();
-      if (DB.mode !== 'idb') {
-        $('#storage-banner').hidden = false;
-      }
       $('#about-text').textContent = t('about.text', { version: APP_VERSION });
       $('#currency-select').value = state.settings.currency;
       $$('#weekstart-segmented button').forEach((b) => b.classList.toggle('active', Number(b.dataset.weekStart) === state.settings.weekStart));
