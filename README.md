@@ -56,6 +56,7 @@ Pockit kommt mit sechs Kategorien: Lebensmittel, Freizeit, Transport, Wohnen, Re
 - Dunkle Darstellung: schwarzer Hintergrund mit feinen Rahmenlinien und hoher Kontrastwirkung
 - Überschriften und Beträge in Serifenschrift, Oberflächentexte in serifenloser Schrift
 - Symbole durchgehend als Liniengrafiken (SVG), schwebende Navigationsleiste unten mit den wichtigsten Ansichten
+- Darstellung passt sich per Media Queries an verschiedene Bildschirmgrößen an: einspaltig auf dem Handy, drei Karten nebeneinander und breitere Inhaltsfläche auf Tablet und PC
 
 ## Technik
 
