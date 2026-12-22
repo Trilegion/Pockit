@@ -11,9 +11,20 @@
   <title>Pockit</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" href="icons/splash-1290x2796.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="icons/splash-1170x2532.png">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+
+  <div class="banner" id="update-banner" hidden role="status">
+    <span id="update-text">Neue Version verfügbar</span>
+    <button id="update-reload">Neu laden</button>
+  </div>
+  <div class="banner offline" id="offline-banner" hidden role="status">
+    <span id="offline-text">Offline</span>
+  </div>
+
   <main id="app">
 
     <section class="view" id="view-home">
@@ -27,74 +38,168 @@
 
       <div class="summary-cards">
         <div class="summary-card">
-          <span class="summary-label">Einnahmen</span>
+          <span class="summary-label" data-i18n="filter.income">Einnahmen</span>
           <span class="summary-value income" id="summary-income">0,00&nbsp;€</span>
         </div>
         <div class="summary-card">
-          <span class="summary-label">Ausgaben</span>
+          <span class="summary-label" data-i18n="filter.expense">Ausgaben</span>
           <span class="summary-value expense" id="summary-expense">0,00&nbsp;€</span>
         </div>
         <div class="summary-card balance">
-          <span class="summary-label">Bilanz</span>
+          <span class="summary-label" data-i18n="stats.total">Bilanz</span>
           <span class="summary-value" id="summary-balance">0,00&nbsp;€</span>
         </div>
       </div>
 
-      <h2 class="list-title" id="tx-list-title">Letzte Buchungen</h2>
+      <div class="card budget-line" id="budget-line" hidden>
+        <span class="summary-label" id="budget-label"></span>
+        <div class="bar-track"><div class="bar-fill" id="budget-fill" style="width:0%"></div></div>
+      </div>
+
+      <h2 class="list-title" id="trend-title" data-i18n="home.trendTitle">Verlauf</h2>
+      <div class="card spark-card"><div class="spark" id="trend-bars"></div></div>
+
+      <h2 class="list-title" id="shortcuts-title" data-i18n="home.shortcutsTitle">Schnell hinzufügen</h2>
+      <div class="shortcut-row" id="shortcut-row" hidden></div>
+
+      <h2 class="list-title" id="home-list-title">Buchungen</h2>
+      <div class="list-controls">
+        <input type="search" class="search-input" id="search-input" data-i18n-placeholder="home.searchPlaceholder" placeholder="Suchen …">
+        <div class="segmented mini" id="tx-filter" role="tablist">
+          <button data-filter="all" class="active" data-i18n="filter.all">Alle</button>
+          <button data-filter="expense" data-i18n="filter.expense">Ausgaben</button>
+          <button data-filter="income" data-i18n="filter.income">Einnahmen</button>
+        </div>
+        <div class="segmented mini" id="group-mode" role="tablist">
+          <button data-group="day" class="active" data-i18n="group.day">Tag</button>
+          <button data-group="week" data-i18n="group.week">Woche</button>
+          <button data-group="month" data-i18n="group.month">Monat</button>
+        </div>
+      </div>
       <div id="tx-list" class="tx-list"></div>
+      <button class="ghost-btn more-btn" id="tx-more" hidden>Mehr anzeigen</button>
       <div id="tx-empty" class="empty-state" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17"/><path d="M8 3.2V7M16 3.2V7"/></svg>
-        <p>Noch keine Buchungen in diesem Monat.</p>
-        <p class="empty-hint">Tippe auf <strong>+</strong> für deinen ersten Eintrag.</p>
+        <p id="tx-empty-text">Keine Buchungen.</p>
+        <p class="empty-hint" id="tx-empty-hint">Tippe auf + für deinen ersten Eintrag.</p>
       </div>
     </section>
 
     <section class="view" id="view-stats" hidden>
       <header class="view-header">
-        <h1 id="stats-month-label">Statistik</h1>
+        <h1 id="stats-mode-label">Statistik</h1>
         <div class="month-nav">
           <button class="icon-btn" id="stats-prev-month" aria-label="Voriger Monat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
           <button class="icon-btn" id="stats-next-month" aria-label="Nächster Monat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
         </div>
       </header>
-      <div class="stats-total">
-        <span class="summary-label">Ausgaben im Monat</span>
-        <span class="summary-value expense" id="stats-total">0,00&nbsp;€</span>
+
+      <div class="segmented" id="stats-mode" role="tablist">
+        <button data-mode="month" class="active" data-i18n="stats.modeMonth">Monat</button>
+        <button data-mode="year" data-i18n="stats.modeYear">Jahr</button>
       </div>
-      <div id="stats-bars" class="stats-bars"></div>
+
+      <div class="card stats-total">
+        <span class="summary-label" id="stats-period-label"></span>
+        <span class="summary-value expense" id="stats-total">0,00&nbsp;€</span>
+        <div class="stat-mini">
+          <div><span class="summary-label" id="stats-avg-label">Ø pro Tag</span><span class="stat-mini-value" id="stats-avg">0,00&nbsp;€</span></div>
+          <div id="stats-biggest-row"><span class="summary-label" data-i18n="stats.biggest">Größte Ausgabe</span><span class="stat-mini-value" id="stats-biggest">0,00&nbsp;€</span></div>
+        </div>
+      </div>
+
+      <div id="stats-expense-bars" class="stats-bars"></div>
+      <div id="stats-year-empty" class="empty-state" hidden><p id="stats-empty-text"></p></div>
+
+      <div id="stats-income-section" hidden>
+        <h2 class="list-title" data-i18n="stats.totalIncome">Einnahmen</h2>
+        <div class="card stats-total"><span class="summary-value income" id="stats-income-total">0,00&nbsp;€</span></div>
+        <div id="stats-income-bars" class="stats-bars"></div>
+      </div>
+
       <div id="stats-empty" class="empty-state" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><path d="M6.5 17.5v3"/><path d="M12 11v9.5"/><path d="M17.5 13.5v7"/></svg>
-        <p>Keine Ausgaben in diesem Monat.</p>
+        <p id="stats-empty-text-2" data-i18n="stats.empty">Keine Ausgaben.</p>
       </div>
     </section>
 
     <section class="view" id="view-settings" hidden>
       <header class="view-header">
-        <h1>Einstellungen</h1>
+        <h1 data-i18n="settings.title">Einstellungen</h1>
       </header>
 
-      <h2 class="list-title">Darstellung</h2>
+      <h2 class="list-title" data-i18n="settings.appearance">Darstellung</h2>
       <div class="card segmented-wrap">
         <div class="segmented" id="theme-segmented" role="tablist">
-          <button data-theme-choice="system">System</button>
-          <button data-theme-choice="light">Hell</button>
-          <button data-theme-choice="dark">Dunkel</button>
+          <button data-theme-choice="system" data-i18n="theme.system">System</button>
+          <button data-theme-choice="light" data-i18n="theme.light">Hell</button>
+          <button data-theme-choice="dark" data-i18n="theme.dark">Dunkel</button>
+        </div>
+      </div>
+      <div class="card segmented-wrap">
+        <div class="segmented" id="lang-segmented" role="tablist">
+          <button data-lang-choice="system" data-i18n="lang.system">System</button>
+          <button data-lang-choice="de">Deutsch</button>
+          <button data-lang-choice="en">English</button>
+        </div>
+      </div>
+      <div class="card field-card">
+        <label class="field-label" for="currency-select" data-i18n="settings.currency">Währung</label>
+        <select id="currency-select">
+          <option value="EUR">EUR €</option>
+          <option value="USD">USD $</option>
+          <option value="CHF">CHF Fr.</option>
+          <option value="GBP">GBP £</option>
+        </select>
+      </div>
+      <div class="card segmented-wrap">
+        <div class="segmented" id="weekstart-segmented" role="tablist">
+          <button data-week-start="1" data-i18n="week.monday">Montag</button>
+          <button data-week-start="0" data-i18n="week.sunday">Sonntag</button>
         </div>
       </div>
 
-      <h2 class="list-title">Kategorien</h2>
+      <h2 class="list-title" data-i18n="settings.categories">Kategorien</h2>
       <div class="card" id="category-list"></div>
       <form class="card category-add" id="category-form">
-        <input type="text" id="category-name" placeholder="Neue Kategorie" maxlength="24" autocomplete="off">
-        <input type="text" id="category-emoji" placeholder="Emoji" maxlength="4" autocomplete="off">
-        <button type="submit" class="primary-btn">Hinzufügen</button>
+        <input type="text" id="category-name" data-i18n-placeholder="categories.addPlaceholder" placeholder="Neue Kategorie" maxlength="24" autocomplete="off">
+        <input type="text" id="category-emoji" data-i18n-placeholder="categories.emojiPlaceholder" placeholder="Symbol" maxlength="4" autocomplete="off">
+        <button type="submit" class="primary-btn" data-i18n="categories.add">Hinzufügen</button>
       </form>
 
-      <h2 class="list-title">Daten</h2>
-      <div class="card">
-        <p class="info-text">Alle Daten liegen ausschließlich lokal auf diesem Gerät.</p>
-        <button class="danger-btn" id="reset-data">Alle Daten löschen</button>
+      <h2 class="list-title" data-i18n="settings.recurring">Wiederkehrende Buchungen</h2>
+      <div class="card" id="recurring-list"></div>
+      <p class="empty-state slim" id="recurring-empty" hidden></p>
+      <form class="card category-add" id="recurring-form">
+        <input type="text" id="recurring-name" data-i18n-placeholder="recurring.addPlaceholder" placeholder="Name" maxlength="24" autocomplete="off" required>
+        <input type="number" id="recurring-day" data-i18n-placeholder="recurring.dayPlaceholder" placeholder="Tag" min="1" max="28" inputmode="numeric">
+        <input type="text" id="recurring-amount" data-i18n-placeholder="recurring.amountPlaceholder" placeholder="Betrag" inputmode="decimal" required>
+        <select id="recurring-type">
+          <option value="expense" data-i18n="sheet.typeExpense">Ausgabe</option>
+          <option value="income" data-i18n="sheet.typeIncome">Einnahme</option>
+        </select>
+        <button type="submit" class="primary-btn" data-i18n="categories.add">Hinzufügen</button>
+      </form>
+
+      <h2 class="list-title" data-i18n="settings.security">Sicherheit</h2>
+      <div class="card category-add">
+        <input type="password" id="pin-input" data-i18n-placeholder="security.pinPlaceholder" placeholder="4-stellige PIN" maxlength="4" inputmode="numeric" autocomplete="off">
+        <button type="button" class="primary-btn" id="pin-save" data-i18n="security.pinSave">PIN aktivieren</button>
+        <button type="button" class="danger-btn" id="pin-remove" data-i18n="security.pinRemove" hidden>Sperre entfernen</button>
+        <p class="info-text" id="security-status"></p>
       </div>
+
+      <h2 class="list-title" data-i18n="settings.data">Daten</h2>
+      <div class="card">
+        <p class="info-text" data-i18n="data.info">Alle Daten liegen lokal.</p>
+        <button class="primary-btn" id="export-btn" data-i18n="data.export">Backup exportieren</button>
+        <label class="ghost-btn import-label" for="import-input" data-i18n="data.import">Backup importieren</label>
+        <input type="file" id="import-input" accept="application/json,.json" hidden>
+        <button class="danger-btn" id="reset-btn" data-i18n="data.reset">Alle Daten löschen</button>
+      </div>
+
+      <h2 class="list-title" data-i18n="settings.about">Über</h2>
+      <div class="card"><p class="info-text" id="about-text"></p></div>
     </section>
 
   </main>
@@ -102,42 +207,88 @@
   <nav class="tab-bar" aria-label="Hauptnavigation">
     <button class="tab" data-view="home" aria-label="Übersicht">
       <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 10.4 12 3.6l8.2 6.8"/><path d="M5.8 9v11h12.4V9"/><path d="M9.8 20v-5.4h4.4V20"/></svg></span>
-      <span class="tab-label">Start</span>
+      <span class="tab-label" data-i18n="nav.home">Start</span>
     </button>
     <button class="tab" data-view="stats" aria-label="Statistik">
       <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><path d="M6.5 17.5v3"/><path d="M12 11v9.5"/><path d="M17.5 13.5v7"/></svg></span>
-      <span class="tab-label">Statistik</span>
+      <span class="tab-label" data-i18n="nav.stats">Statistik</span>
     </button>
     <button class="tab-fab" id="fab-add" aria-label="Neuer Eintrag">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.5v13"/><path d="M5.5 12h13"/></svg>
     </button>
     <button class="tab" data-view="settings" aria-label="Einstellungen">
       <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h8.5"/><circle cx="15.5" cy="7.5" r="2"/><path d="M17.5 7.5H20"/><path d="M4 12h3.5"/><circle cx="10.2" cy="12" r="2"/><path d="M12.2 12H20"/><path d="M4 16.5h11"/><circle cx="17.7" cy="16.5" r="2"/></svg></span>
-      <span class="tab-label">Mehr</span>
+      <span class="tab-label" data-i18n="nav.more">Mehr</span>
     </button>
   </nav>
 
   <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
-  <div class="sheet" id="entry-sheet" hidden aria-modal="true" role="dialog">
+  <div class="sheet" id="entry-sheet" hidden aria-modal="true" role="dialog" aria-label="Eintrag">
     <div class="sheet-grabber"></div>
-    <div class="segmented" id="type-segmented">
-      <button data-type="expense" class="active">Ausgabe</button>
-      <button data-type="income">Einnahme</button>
+    <div class="segmented" id="type-segmented" role="tablist">
+      <button data-type="expense" class="active" data-i18n="sheet.typeExpense">Ausgabe</button>
+      <button data-type="income" data-i18n="sheet.typeIncome">Einnahme</button>
     </div>
-    <div class="amount-display" id="amount-display">0&nbsp;€</div>
+    <div class="amount-wrap">
+      <div class="amount-display" id="amount-display" data-i18n-aria="aria.amount" aria-label="Betrag">0&nbsp;€</div>
+      <button class="icon-btn amount-plus" id="amount-plus" data-i18n-aria="aria.plus" aria-label="Betrag aufteilen">+</button>
+    </div>
     <div class="chip-grid" id="category-chips"></div>
-    <input type="text" class="note-input" id="note-input" placeholder="Name (optional)" maxlength="40" autocomplete="off">
+    <input type="text" class="note-input" id="note-input" data-i18n-placeholder="sheet.notePlaceholder" placeholder="Name (optional)" maxlength="40" autocomplete="off" list="note-suggestions">
+    <datalist id="note-suggestions"></datalist>
+    <div class="sheet-field">
+      <label class="field-label" for="date-input" data-i18n="sheet.dateLabel">Datum</label>
+      <input type="date" id="date-input">
+    </div>
+    <div class="sheet-field">
+      <span class="field-label" data-i18n="sheet.methodLabel">Zahlungsart</span>
+      <div class="method-row" id="method-chips"></div>
+    </div>
     <div class="numpad">
       <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
       <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
       <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
       <button data-key="del" class="numpad-fn">⌫</button><button data-key="0">0</button><button data-key="dot" class="numpad-fn">,</button>
     </div>
-    <button class="primary-btn save-btn" id="save-entry" disabled>Eintrag speichern</button>
+    <button class="primary-btn save-btn" id="save-entry" data-i18n="sheet.save" disabled>Eintrag speichern</button>
+    <button class="ghost-btn save-btn" id="save-another" data-i18n="sheet.saveAnother">Speichern & weiteren erfassen</button>
+    <button class="danger-btn" id="delete-entry" data-i18n="sheet.delete" hidden>Buchung löschen</button>
   </div>
 
-  <div class="toast" id="toast" hidden></div>
+  <div class="overlay" id="lock-overlay" hidden>
+    <div class="overlay-card">
+      <h2 id="lock-title">Pockit gesperrt</h2>
+      <p class="overlay-hint" id="lock-hint">PIN eingeben</p>
+      <input type="password" id="lock-input" maxlength="4" inputmode="numeric" autocomplete="off" data-i18n-aria="security.pinPlaceholder" aria-label="PIN">
+      <button class="primary-btn" id="lock-unlock">Entsperren</button>
+      <button class="ghost-btn" id="lock-forgot">PIN vergessen?</button>
+    </div>
+  </div>
 
+  <div class="overlay" id="onboarding-overlay" hidden>
+    <div class="overlay-card wide">
+      <div class="ob-card"><h3 id="onboarding-title-1"></h3><p id="onboarding-text-1"></p></div>
+      <div class="ob-card"><h3 id="onboarding-title-2"></h3><p id="onboarding-text-2"></p></div>
+      <div class="ob-card"><h3 id="onboarding-title-3"></h3><p id="onboarding-text-3"></p></div>
+      <button class="primary-btn" id="onboarding-start">Los geht’s</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="fatal-overlay" hidden>
+    <div class="overlay-card">
+      <h2 id="fatal-title">Ups</h2>
+      <p class="overlay-hint" id="fatal-text"></p>
+      <button class="primary-btn" id="fatal-retry">Erneut versuchen</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-text-holder"></span>
+    <button id="toast-action" hidden></button>
+  </div>
+
+  <script src="js/util.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/db.js"></script>
   <script src="js/app.js"></script>
 </body>
