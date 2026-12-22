@@ -88,9 +88,34 @@ const App = (() => {
     }
   }
 
+  function fallbackHash(text) {
+    let h1 = 0xdeadbeef ^ text.length;
+    let h2 = 0x41c6ce57 ^ text.length;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return `f:${(h2 >>> 0).toString(16).padStart(8, '0')}${(h1 >>> 0).toString(16).padStart(8, '0')}`;
+  }
+
   async function sha256(text) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return `s:${[...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
+    }
+    return fallbackHash(text);
+  }
+
+  async function pinHashes(pin) {
+    const salted = `pockit-${pin}`;
+    const hashes = [fallbackHash(salted)];
+    if (window.crypto && crypto.subtle) {
+      hashes.unshift(await sha256(salted));
+    }
+    return hashes;
   }
 
   async function getSetting(key, fallback) {
@@ -1066,8 +1091,8 @@ const App = (() => {
       toast(t('lock.hint'));
       return;
     }
-    const hash = await sha256(`pockit-${pin}`);
-    setSettingLocal('pinHash', hash);
+    const hashes = await pinHashes(pin);
+    setSettingLocal('pinHash', hashes[0]);
     $('#pin-input').value = '';
     renderSecurityStatus();
     toast(t('toast.pinSaved'));
@@ -1081,8 +1106,8 @@ const App = (() => {
 
   async function unlock() {
     const pin = $('#lock-input').value.trim();
-    const hash = await sha256(`pockit-${pin}`);
-    if (hash === state.settings.pinHash) {
+    const hashes = await pinHashes(pin);
+    if (hashes.includes(state.settings.pinHash)) {
       state.locked = false;
       $('#lock-overlay').hidden = true;
       $('#lock-input').value = '';
@@ -1314,6 +1339,9 @@ const App = (() => {
       await loadAll();
       applyI18n();
       applyTheme();
+      if (DB.mode !== 'idb') {
+        $('#storage-banner').hidden = false;
+      }
       $('#about-text').textContent = t('about.text', { version: APP_VERSION });
       $('#currency-select').value = state.settings.currency;
       $$('#weekstart-segmented button').forEach((b) => b.classList.toggle('active', Number(b.dataset.weekStart) === state.settings.weekStart));
